@@ -25,7 +25,10 @@ export const DashboardSectionCard = ({
   contentClassName,
 }: DashboardSectionCardProps) => {
   return (
-    <div className={cn("rounded-lg border border-border bg-card", className)}>
+    <div
+      data-card=""
+      className={cn("rounded-lg border border-border bg-card", className)}
+    >
       <div className="flex items-center gap-2 px-3 py-2.5 sm:gap-3 sm:px-4 sm:py-3">
         <div className="min-w-0 flex-1">
           <h3 className="truncate text-lg font-semibold leading-snug text-high-emphasis sm:text-base">

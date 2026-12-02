@@ -70,6 +70,7 @@ export const ProjectActionButton = ({
           disabled={isActionDisabled}
           onClick={onClick}
           aria-label={accessibleLabel}
+          title={tooltipLabel}
         >
           <Settings2 size={16} />
         </Button>

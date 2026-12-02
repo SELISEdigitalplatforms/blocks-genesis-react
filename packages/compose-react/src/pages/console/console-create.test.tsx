@@ -35,6 +35,15 @@ describe("ConsoleCreateProject", () => {
     renderPage();
 
     expect(screen.getByText("Welcome to SELISE Blocks")).toBeInTheDocument();
+    expect(screen.getByText("Blocks OS Platform")).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Build, deploy, and manage your applications in one place.",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Create your first project to get started."),
+    ).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Create a project" }),
     ).toBeInTheDocument();

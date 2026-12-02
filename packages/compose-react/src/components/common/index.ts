@@ -22,3 +22,7 @@ export * from "./loading-button";
 export * from "./info-tool-tip";
 export * from "./filter-toolbar";
 export * from "./data-table";
+export * from "./command-palette";
+export * from "./app-shell";
+export * from "./page-header";
+export * from "./deployment-history";

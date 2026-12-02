@@ -2,7 +2,11 @@
 
 React app-shell composition package for SELISE Blocks applications: guards, layouts, providers, pages, stores, hooks, an HTTP client, and a shadcn/Radix based component library. It is the shared frontend foundation consumed by the Blocks service applications (IAM, OS, Data, Logic, Monitor, Release, Studio, Utilities, Localization).
 
-Ships as ESM and CJS with bundled TypeScript declarations. Every module carries a `"use client"` banner, and `sideEffects` is `false`, so bundlers can tree-shake unused exports.
+Ships as ESM and CJS with bundled TypeScript declarations. JavaScript modules carry a `"use client"` banner and support tree shaking. CSS files are marked as side effects so the opt-in frosted stylesheet is preserved.
+
+## Application adoption
+
+Follow [guidance.md](./guidance.md) to migrate an application such as Blocks Utilities to the Blocks One shell, frosted components, command palette, and shared language control.
 
 ## Installation
 

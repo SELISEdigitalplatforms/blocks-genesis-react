@@ -10,7 +10,9 @@
     "directory": "packages/compose-react"
   },
   "type": "module",
-  "sideEffects": false,
+  "sideEffects": [
+    "*.css"
+  ],
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -87,6 +89,7 @@
       "import": "./dist/eslint/index.js",
       "require": "./dist/eslint/index.cjs"
     },
+    "./frosted.css": "./dist/frosted.css",
     "./package.json": "./package.json"
   },
   "main": "./dist/index.cjs",
@@ -95,6 +98,10 @@
   "files": [
     "dist",
     "README.md",
+    "FROSTED_DESIGN.md",
+    "COMMAND_PALETTE.md",
+    "APP_SHELL.md",
+    "guidance.md",
     "CHANGELOG.md"
   ],
   "scripts": {

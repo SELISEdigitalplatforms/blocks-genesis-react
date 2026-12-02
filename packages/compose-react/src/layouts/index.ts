@@ -6,3 +6,5 @@ export * from "./oidc-layout";
 export * from "./public-layout";
 export * from "./layout.types";
 export { useOidcContext, type OidcContextValue } from "./oidc-context";
+export * from "./app-shell";
+export * from "./project-overview-layout";

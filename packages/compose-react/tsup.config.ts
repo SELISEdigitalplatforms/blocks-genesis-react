@@ -41,6 +41,10 @@ export default defineConfig({
     "@tanstack/react-query",
     "nuqs",
   ],
+  // The opt-in frosted stylesheet ships as plain CSS next to the bundles
+  // (`@seliseblocks/genesis-os/frosted.css`); tsup only bundles JS, so copy it.
+  onSuccess:
+    "node -e \"require('fs').copyFileSync('src/styles/frosted.css','dist/frosted.css')\"",
   esbuildOptions(options) {
     options.banner = {
       js: '"use client"',

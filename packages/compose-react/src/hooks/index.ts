@@ -30,3 +30,5 @@ export * from "./use-service-registry";
 export * from "./use-theme";
 export * from "./use-impersonation";
 export * from "./use-toast";
+export * from "./use-nav-sections";
+export * from "./use-sidebar-preferences-sync";

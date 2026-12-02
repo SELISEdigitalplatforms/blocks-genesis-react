@@ -1,13 +1,14 @@
-import { Badge } from "@/components/core/badge";
-import { Button } from "@/components/core/button/button";
 import { Card, CardTitle } from "@/components/core/card/card";
+import { Folder3D } from "@/components/core/folder-3d";
 import { Table, TableBody, TableCell, TableRow } from "@/components/core/table";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useT, type TFunction } from "@/i18n";
+import { cn } from "@/lib/utils";
 import type { IProjectGroup } from "@/models";
 import { formatDistanceToNow } from "date-fns";
 import { de } from "date-fns/locale/de";
-import { Plus, UsersRound } from "lucide-react";
+import { MiniTower } from "./city/mini-tower";
+import { ProjectAccessBadge } from "./project-access-badge";
 import { ProjectActionButton } from "./project-action-button";
 import { ProjectEnvironments } from "./project-environments";
 import {
@@ -15,20 +16,60 @@ import {
   getLatestProjectUpdate,
   getProjectGroupName,
 } from "./project-list-utils";
-import { useCreateProjectRedirect } from "./use-create-project-redirect";
-
-type ProjectListProps = {
-  projectGroups: IProjectGroup[];
-  showAddProject: boolean;
-};
+import { ProjectRepositories } from "./project-repositories";
 
 const MODULE = "genesis.console";
 
-const timeAgo = (timestamp: number, language: string) =>
-  formatDistanceToNow(timestamp, {
-    addSuffix: true,
-    locale: language === "de" ? de : undefined,
-  });
+type ProjectListProps = {
+  projectGroups: IProjectGroup[];
+  /** The project lifted in the console's city; its row highlights to match. */
+  activeProjectId?: string | null;
+  /** Reports row hover, so the city can lift that project's tower. */
+  onActiveProjectChange?: (tenantGroupId: string | null) => void;
+  /** Rows show the project's building only while the workspace city is up; otherwise its folder. */
+  showBuilding?: boolean;
+};
+
+/**
+ * Each desktop row is its own outlined card, with a gap between rows. The table's spacing is
+ * set inline: this package ships JS only, and `border-separate` / `border-spacing-*` appear
+ * nowhere else in it, so a host could leave them out of its CSS. The card itself lives on the
+ * cells (a `<tr>` paints a plain rectangle behind rounded cells). Inside `.frost-scope`,
+ * frosted.css keeps the cells solid (`data-layout="row-cards"`).
+ */
+const ROW_CARDS_STYLE = {
+  borderCollapse: "separate",
+  borderSpacing: "0 0.5rem",
+  marginBlock: "-0.5rem",
+} as const;
+
+/** A row card's cell: its slice of the outline, rounded at the ends, tinted on hover and when linked. */
+const ROW_CELL =
+  "border-y border-border bg-card py-4 transition-colors duration-200 first:rounded-l-sm first:border-l last:rounded-r-sm last:border-r group-hover:border-primary/25 group-hover:bg-[linear-gradient(hsl(var(--primary)/0.05),hsl(var(--primary)/0.05))] group-data-[linked=true]:bg-[linear-gradient(hsl(var(--primary)/0.05),hsl(var(--primary)/0.05))]";
+
+/** The row's leading icon: the city building in city mode, the folder otherwise. */
+const ProjectIcon = ({
+  group,
+  showBuilding,
+  lifted,
+  className,
+}: {
+  group: IProjectGroup;
+  showBuilding?: boolean;
+  lifted: boolean;
+  className?: string;
+}) =>
+  showBuilding ? (
+    <MiniTower size="sm" group={group} lifted={lifted} className={className} />
+  ) : (
+    <Folder3D
+      size="sm"
+      environments={group.projects.map(
+        (environment) => environment.environment,
+      )}
+      className={className}
+    />
+  );
 
 const getLastUpdatedLabel = (
   group: IProjectGroup,
@@ -38,131 +79,53 @@ const getLastUpdatedLabel = (
   const timestamp = getLatestProjectUpdate(group);
   return timestamp === 0
     ? t("PROJECT_LIST.UNKNOWN")
-    : timeAgo(timestamp, language);
-};
-
-/**
- * Desktop rows have no "Last Updated" column header (see the card-styling note
- * below), so the cell value carries that context itself instead of a bare relative
- * timestamp.
- */
-const getLastUpdatedCellLabel = (
-  group: IProjectGroup,
-  t: TFunction,
-  language: string,
-) => {
-  const timestamp = getLatestProjectUpdate(group);
-  return timestamp === 0
-    ? t("PROJECT_LIST.NOT_UPDATED_YET")
-    : t("PROJECT_LIST.UPDATED", { time: timeAgo(timestamp, language) });
-};
-
-/**
- * Desktop rows are drawn as cards, matching the grid view.
- *
- * Their geometry is set inline rather than through Tailwind utilities on purpose: this
- * package ships JS only, so a consuming app generates CSS by scanning dist — and the
- * utilities this layout needs (`border-separate`, `border-spacing-*`, `rounded-l-2xl`)
- * appear nowhere else in the package, so they can be absent from that app's output and
- * silently render nothing. Everything below sticks to classes used elsewhere already.
- *
- * The card background lives on each `TableCell`, not the `TableRow`: a `<tr>` paints a
- * plain rectangle regardless of a child cell's border-radius, so a row-level background
- * shows through square behind the rounded corners. Per-cell background is clipped to
- * that cell's own radius instead.
- */
-const CARD_RADIUS = "0.75rem";
-/** Vertical gap between rows. */
-const ROW_SPACING = "0 0.5rem";
-
-const cardCorners = {
-  left: {
-    borderTopLeftRadius: CARD_RADIUS,
-    borderBottomLeftRadius: CARD_RADIUS,
-  },
-  right: {
-    borderTopRightRadius: CARD_RADIUS,
-    borderBottomRightRadius: CARD_RADIUS,
-  },
-} as const;
-
-const SharedStatus = ({ isShared }: { isShared: boolean }) => {
-  const { t } = useT(MODULE);
-  return isShared ? (
-    <Badge variant="outline" className="flex w-fit items-center gap-1">
-      <UsersRound size={16} />
-      {t("PROJECT_LIST.SHARED")}
-    </Badge>
-  ) : (
-    <span className="text-muted-foreground">—</span>
-  );
-};
-
-const AddProjectListAction = ({ mobile = false }: { mobile?: boolean }) => {
-  const { t } = useT(MODULE);
-  const { handleClick, isDisabled, isFetching } = useCreateProjectRedirect();
-
-  const action = (
-    <Button
-      type="button"
-      variant="ghost"
-      className="text-primary w-full justify-start gap-2"
-      disabled={isDisabled || isFetching}
-      onClick={handleClick}
-    >
-      <Plus className="h-4 w-4" />
-      {t("PROJECT_LIST.ADD_PROJECT")}
-    </Button>
-  );
-
-  if (mobile) {
-    return (
-      <Card
-        data-testid="add-project-list-row"
-        className="border-primary/30 rounded-xl border border-dashed p-2"
-      >
-        {action}
-      </Card>
-    );
-  }
-
-  return (
-    <TableRow data-testid="add-project-list-row" className="border-0">
-      <TableCell
-        colSpan={5}
-        className="border-primary/30 border border-dashed bg-transparent p-2"
-        style={{ borderRadius: CARD_RADIUS }}
-      >
-        {action}
-      </TableCell>
-    </TableRow>
-  );
+    : formatDistanceToNow(timestamp, {
+        addSuffix: true,
+        locale: language === "de" ? de : undefined,
+      });
 };
 
 const ProjectMobileList = ({
   projectGroups,
-  showAddProject,
-}: Pick<ProjectListProps, "projectGroups" | "showAddProject">) => {
+  activeProjectId,
+  onActiveProjectChange,
+  showBuilding,
+}: ProjectListProps) => {
   const { t, language } = useT(MODULE);
   return (
     <div className="grid gap-3" data-testid="project-list-mobile">
-      {showAddProject && <AddProjectListAction mobile />}
       {projectGroups.map((group) => {
         const project = group.projects[0];
+        const isActive = activeProjectId === group.tenantGroupId;
 
         return (
           <Card
             key={group.tenantGroupId}
             data-testid="project-list-row"
-            className="border-border/60 space-y-3 rounded-xl border p-4 shadow-sm"
+            data-linked={isActive || undefined}
+            onPointerEnter={() => onActiveProjectChange?.(group.tenantGroupId)}
+            onPointerLeave={() => onActiveProjectChange?.(null)}
+            className={cn(
+              "group space-y-3 rounded-sm border bg-card p-4 shadow-none",
+              isActive && "ring-2 ring-primary/35",
+            )}
           >
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0 space-y-2">
-                <CardTitle className="break-all text-base">
+            <div className="flex items-start gap-3">
+              <ProjectIcon
+                group={group}
+                showBuilding={showBuilding}
+                lifted={isActive}
+              />
+              <div className="min-w-0 flex-1 space-y-1">
+                <CardTitle className="break-words text-base font-semibold text-high-emphasis">
                   {getProjectGroupName(group) ||
                     t("PROJECT_LIST.UNNAMED_PROJECT")}
                 </CardTitle>
-                <SharedStatus isShared={group.isShared} />
+                <p className="line-clamp-2 text-xs italic leading-relaxed text-muted-foreground">
+                  {group.description?.trim() ||
+                    t("PROJECT_CARD.NO_DESCRIPTION")}
+                </p>
+                <ProjectAccessBadge isShared={group.isShared} />
               </div>
               {project && (
                 <ProjectActionButton
@@ -172,12 +135,17 @@ const ProjectMobileList = ({
                 />
               )}
             </div>
-            <ProjectEnvironments projects={group.projects} />
-            <p className="text-muted-foreground text-xs">
-              {t("PROJECT_LIST.LAST_UPDATED", {
-                time: getLastUpdatedLabel(group, t, language),
-              })}
-            </p>
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <ProjectEnvironments projects={group.projects} />
+              <p className="text-xs text-muted-foreground">
+                {t("PROJECT_LIST.UPDATED", {
+                  time: getLastUpdatedLabel(group, t, language),
+                })}
+              </p>
+            </div>
+            <div className="border-t border-border/60 pt-3">
+              <ProjectRepositories repositoryLinks={group.repositoryLinks} />
+            </div>
           </Card>
         );
       })}
@@ -187,7 +155,9 @@ const ProjectMobileList = ({
 
 export const ProjectList = ({
   projectGroups,
-  showAddProject,
+  activeProjectId,
+  onActiveProjectChange,
+  showBuilding,
 }: ProjectListProps) => {
   const isMobile = useIsMobile();
   const { t, language } = useT(MODULE);
@@ -196,47 +166,84 @@ export const ProjectList = ({
     return (
       <ProjectMobileList
         projectGroups={projectGroups}
-        showAddProject={showAddProject}
+        activeProjectId={activeProjectId}
+        onActiveProjectChange={onActiveProjectChange}
+        showBuilding={showBuilding}
       />
     );
   }
 
   return (
     <Table
+      aria-label={t("PROJECT_LIST.ARIA")}
       data-testid="project-list-table"
-      style={{ borderCollapse: "separate", borderSpacing: ROW_SPACING }}
+      data-layout="row-cards"
+      className="min-w-[640px] bg-transparent"
+      style={ROW_CARDS_STYLE}
     >
       <TableBody>
-        {showAddProject && <AddProjectListAction />}
         {projectGroups.map((group) => {
           const project = group.projects[0];
+          const isActive = activeProjectId === group.tenantGroupId;
 
           return (
             <TableRow
               key={group.tenantGroupId}
               data-testid="project-list-row"
-              className="border-0"
+              onPointerEnter={() =>
+                onActiveProjectChange?.(group.tenantGroupId)
+              }
+              onPointerLeave={() => onActiveProjectChange?.(null)}
+              data-linked={isActive ? "true" : undefined}
+              className="group border-0"
             >
               <TableCell
-                className="bg-card max-w-64 break-all py-2 font-medium"
-                style={cardCorners.left}
+                className={cn(
+                  ROW_CELL,
+                  "max-w-64 break-words pl-5 font-medium text-high-emphasis",
+                )}
               >
-                {getProjectGroupName(group) ||
-                  t("PROJECT_LIST.UNNAMED_PROJECT")}
+                <div className="flex items-start gap-2.5">
+                  <ProjectIcon
+                    group={group}
+                    showBuilding={showBuilding}
+                    className="-mt-1"
+                    lifted={isActive}
+                  />
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <span className="block break-words">
+                      {getProjectGroupName(group) ||
+                        t("PROJECT_LIST.UNNAMED_PROJECT")}
+                    </span>
+                    <p className="line-clamp-2 text-xs font-normal italic leading-relaxed text-muted-foreground">
+                      {group.description?.trim() ||
+                        t("PROJECT_CARD.NO_DESCRIPTION")}
+                    </p>
+                  </div>
+                </div>
               </TableCell>
-              <TableCell className="bg-card py-2">
-                <ProjectEnvironments projects={group.projects} />
+              <TableCell className={ROW_CELL}>
+                <div className="mt-1 flex flex-col gap-1">
+                  <ProjectEnvironments projects={group.projects} />
+                  <ProjectRepositories
+                    repositoryLinks={group.repositoryLinks}
+                  />
+                </div>
               </TableCell>
-              <TableCell className="bg-card py-2">
-                <SharedStatus isShared={group.isShared} />
-              </TableCell>
-              <TableCell className="bg-card whitespace-nowrap py-2 text-muted-foreground">
-                {getLastUpdatedCellLabel(group, t, language)}
+              <TableCell className={ROW_CELL}>
+                <ProjectAccessBadge isShared={group.isShared} />
               </TableCell>
               <TableCell
-                className="bg-card py-2 text-right"
-                style={cardCorners.right}
+                className={cn(
+                  ROW_CELL,
+                  "whitespace-nowrap text-muted-foreground",
+                )}
               >
+                {t("PROJECT_LIST.UPDATED", {
+                  time: getLastUpdatedLabel(group, t, language),
+                })}
+              </TableCell>
+              <TableCell className={cn(ROW_CELL, "pr-5 text-right")}>
                 {project && (
                   <ProjectActionButton
                     project={project}

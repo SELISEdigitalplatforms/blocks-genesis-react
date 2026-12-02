@@ -67,28 +67,18 @@ describe("useProjectListState", () => {
     });
   });
 
-  it("fuzzy-searches names and filters on any sibling environment", () => {
-    const { result } = renderHook(() => useProjectListState(projectGroups));
+  it("filters groups by an exact environment across all siblings", () => {
+    const { result, rerender } = renderHook(
+      ({ environment }: { environment: string }) =>
+        useProjectListState(projectGroups, environment),
+      { initialProps: { environment: "prod" } },
+    );
 
-    act(() => result.current.setSearchText("Alpha Portl"));
     expect(visibleNames(result)).toEqual(["Alpha Portal"]);
-
-    act(() => {
-      result.current.setSearchText("");
-      result.current.setEnvironmentFilter(["prod", "test"]);
-    });
-    expect(visibleNames(result)).toEqual(["Alpha Portal", "Beta Service"]);
-  });
-
-  it("derives environment options only from environments in the response", () => {
-    const { result } = renderHook(() => useProjectListState(projectGroups));
-
-    expect(result.current.availableEnvironmentOptions).toEqual([
-      { label: "Development", value: "dev" },
-      { label: "Testing", value: "test" },
-      { label: "Production", value: "prod" },
-      { label: "sandbox", value: "sandbox" },
-    ]);
+    rerender({ environment: "test" });
+    expect(visibleNames(result)).toEqual(["Beta Service"]);
+    rerender({ environment: "missing" });
+    expect(visibleNames(result)).toEqual([]);
   });
 
   it("sorts by name in either direction", () => {
@@ -111,13 +101,11 @@ describe("useProjectListState", () => {
     ]);
   });
 
-  it("persists only view mode and resets session state on remount", () => {
+  it("persists only view mode and resets sort on remount", () => {
     const first = renderHook(() => useProjectListState(projectGroups));
 
     act(() => {
       first.result.current.setViewMode("list");
-      first.result.current.setSearchText("Alpha");
-      first.result.current.setEnvironmentFilter(["dev"]);
       first.result.current.setSort({ property: "name", isDescending: false });
     });
 
@@ -128,8 +116,6 @@ describe("useProjectListState", () => {
 
     const second = renderHook(() => useProjectListState(projectGroups));
     expect(second.result.current.viewMode).toBe("list");
-    expect(second.result.current.searchText).toBe("");
-    expect(second.result.current.environmentFilter).toEqual([]);
     expect(second.result.current.sort).toEqual({
       property: "lastUpdatedDate",
       isDescending: true,

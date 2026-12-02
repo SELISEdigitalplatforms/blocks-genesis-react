@@ -9,7 +9,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ProjectList } from "./project-list";
 
 const h = vi.hoisted(() => ({
-  createClick: vi.fn(),
   isMobile: false,
   navigate: vi.fn(),
   overviewClick: vi.fn(),
@@ -21,13 +20,6 @@ vi.mock("@/hooks/use-mobile", () => ({
 vi.mock("./use-project-overview-redirect", () => ({
   useProjectOverviewRedirect: () => ({
     handleClick: h.overviewClick,
-    isDisabled: false,
-    isFetching: false,
-  }),
-}));
-vi.mock("./use-create-project-redirect", () => ({
-  useCreateProjectRedirect: () => ({
-    handleClick: h.createClick,
     isDisabled: false,
     isFetching: false,
   }),
@@ -88,11 +80,9 @@ const baseProps = {
     group({ id: "alpha", name: "Alpha", updated: "2026-09-01T00:00:00.000Z" }),
     group({ id: "beta", name: "Beta", updated: "2026-09-02T00:00:00.000Z" }),
   ],
-  showAddProject: true,
 };
 
 beforeEach(() => {
-  h.createClick.mockReset();
   h.navigate.mockReset();
   h.overviewClick.mockReset();
   h.isMobile = false;
@@ -104,17 +94,21 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers());
 
 describe("ProjectList", () => {
-  it("renders the desktop rows, relative updates, and add action with no column headers", () => {
+  it("renders spaced desktop rows without column headers", () => {
     wrap(<ProjectList {...baseProps} />);
 
     expect(screen.getByRole("table")).toBeInTheDocument();
     expect(screen.queryAllByRole("columnheader")).toHaveLength(0);
     expect(screen.getAllByTestId("project-list-row")).toHaveLength(2);
+    expect(screen.getAllByText("Private")).toHaveLength(2);
     expect(screen.getByText("Updated 2 days ago")).toBeInTheDocument();
-    expect(screen.getByTestId("add-project-list-row")).toBeInTheDocument();
+    // The gap between row cards comes from the `row-cards` layout in globals.css.
+    expect(screen.getByRole("table").getAttribute("data-layout")).toBe(
+      "row-cards",
+    );
   });
 
-  it("matches the grid overflow behavior after three environments", async () => {
+  it("opens overflow environments from the more badge", async () => {
     vi.useRealTimers();
     const user = userEvent.setup();
     const manyEnvironments = group({
@@ -122,26 +116,22 @@ describe("ProjectList", () => {
       id: "many",
       name: "Many Environments",
     });
-    wrap(
-      <ProjectList
-        {...baseProps}
-        projectGroups={[manyEnvironments]}
-        showAddProject={false}
-      />,
+    wrap(<ProjectList {...baseProps} projectGroups={[manyEnvironments]} />);
+
+    await user.click(
+      screen.getByRole("button", { name: "Show 1 more environment" }),
     );
 
-    await user.click(screen.getByRole("button", { name: "+1 more" }));
-
-    expect(screen.getByText("All environments")).toBeInTheDocument();
-    expect(screen.getAllByText("Development")).toHaveLength(2);
-    expect(screen.getByText("IAT")).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: "Development" })).toHaveLength(
+      2,
+    );
+    expect(screen.getByRole("button", { name: "IAT" })).toBeInTheDocument();
   });
 
   it("disables grantless shared access and enables granted shared access", () => {
     wrap(
       <ProjectList
         {...baseProps}
-        showAddProject={false}
         projectGroups={[
           group({
             accessPolicies: [],
@@ -165,6 +155,7 @@ describe("ProjectList", () => {
     expect(
       screen.getByRole("button", { name: "Open shared project" }),
     ).toBeEnabled();
+    expect(screen.getAllByText("Shared")).toHaveLength(2);
   });
 
   it("uses stacked compact cards below the mobile breakpoint", () => {
@@ -174,6 +165,5 @@ describe("ProjectList", () => {
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
     expect(screen.getByTestId("project-list-mobile")).toBeInTheDocument();
     expect(screen.getAllByTestId("project-list-row")).toHaveLength(2);
-    expect(screen.getByTestId("add-project-list-row")).toBeInTheDocument();
   });
 });

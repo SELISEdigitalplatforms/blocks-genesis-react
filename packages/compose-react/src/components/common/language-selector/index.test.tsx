@@ -80,4 +80,14 @@ describe("LanguageSelector", () => {
     expect(screen.getByText("xx")).toBeInTheDocument();
     expect(document.documentElement.lang).toBe("xx");
   });
+  it("opens the sidebar language list and changes language", async () => {
+    setProjectLanguages();
+    const user = userEvent.setup();
+    render(<LanguageSelector variant="sidebar" />);
+    expect(screen.getByRole("button")).toHaveAttribute("title", "English");
+    await user.click(screen.getByRole("button"));
+    expect(screen.getByRole("menu")).toHaveClass("sidebar-language-menu");
+    await user.click(screen.getByRole("menuitemradio", { name: /Français/ }));
+    expect(h.changeLanguage).toHaveBeenCalledWith("fr");
+  });
 });

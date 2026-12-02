@@ -3,23 +3,9 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ProjectToolbar } from "./project-toolbar";
 
-vi.mock("@/hooks", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/hooks")>()),
-  useIsMobile: () => false,
-  usePopoverWidth: () => [{ current: null }, undefined],
-}));
-
 const baseProps = {
-  availableEnvironmentOptions: [
-    { label: "Development", value: "dev" },
-    { label: "Production", value: "prod" },
-  ],
-  environmentFilter: [] as string[],
-  onEnvironmentFilterChange: vi.fn(),
-  onReset: vi.fn(),
-  onSearchTextChange: vi.fn(),
+  onOpenCommands: vi.fn(),
   onViewModeChange: vi.fn(),
-  searchText: "",
   viewMode: "grid" as const,
 };
 
@@ -29,29 +15,24 @@ afterEach(() => {
 });
 
 describe("ProjectToolbar", () => {
-  it("debounces project-name searches by 300ms", () => {
-    vi.useFakeTimers();
-    render(<ProjectToolbar {...baseProps} />);
-
-    fireEvent.change(screen.getByPlaceholderText("Search projects..."), {
-      target: { value: "acme" },
-    });
-
-    act(() => vi.advanceTimersByTime(299));
-    expect(baseProps.onSearchTextChange).not.toHaveBeenCalled();
-
-    act(() => vi.advanceTimersByTime(1));
-    expect(baseProps.onSearchTextChange).toHaveBeenCalledWith("acme");
-  });
-
-  it("selects an environment from the shared filter control", async () => {
+  it("opens the command palette from the search field", async () => {
     const user = userEvent.setup();
     render(<ProjectToolbar {...baseProps} />);
 
-    await user.click(screen.getByRole("button", { name: /Environment/ }));
-    await user.click(await screen.findByText("Production"));
+    const search = screen.getByRole("searchbox", {
+      name: "Search projects, environments, and commands",
+    });
+    expect(search).toHaveAttribute(
+      "placeholder",
+      "Search projects, environments, and commands",
+    );
+    expect(search).toHaveAttribute("readonly");
+    expect(
+      screen.queryByRole("button", { name: "Open command palette" }),
+    ).not.toBeInTheDocument();
 
-    expect(baseProps.onEnvironmentFilterChange).toHaveBeenCalledWith(["prod"]);
+    await user.click(search);
+    expect(baseProps.onOpenCommands).toHaveBeenCalled();
   });
 
   it("switches between grid and list view", async () => {
@@ -63,23 +44,65 @@ describe("ProjectToolbar", () => {
     expect(baseProps.onViewModeChange).toHaveBeenCalledWith("list");
   });
 
-  it("shows Reset only for active search/filter state and clears both", async () => {
-    const user = userEvent.setup();
-    const { rerender } = render(<ProjectToolbar {...baseProps} />);
+  it("insets the selected controls inside the view switcher radius", () => {
+    render(<ProjectToolbar {...baseProps} />);
 
     expect(
-      screen.queryByRole("button", { name: /Reset/ }),
-    ).not.toBeInTheDocument();
+      screen.getByRole("radiogroup", { name: "Project view" }),
+    ).toHaveClass("rounded-sm", "p-0.5");
+    expect(screen.getByRole("radio", { name: "Grid view" })).toHaveClass(
+      "rounded-[6px]",
+    );
+    expect(screen.getByRole("radio", { name: "List view" })).toHaveClass(
+      "rounded-[6px]",
+    );
+  });
 
-    rerender(
+  it("filters by project name, debounced, when the host has no command palette", () => {
+    vi.useFakeTimers();
+    const onSearchTextChange = vi.fn();
+    render(
       <ProjectToolbar
-        {...baseProps}
-        searchText="acme"
-        environmentFilter={["prod"]}
+        onViewModeChange={vi.fn()}
+        viewMode="grid"
+        searchText=""
+        onSearchTextChange={onSearchTextChange}
       />,
     );
-    await user.click(screen.getByRole("button", { name: /Reset/ }));
 
-    expect(baseProps.onReset).toHaveBeenCalledOnce();
+    const search = screen.getByRole("searchbox", {
+      name: "Search projects...",
+    });
+    expect(search).not.toHaveAttribute("readonly");
+    expect(
+      screen.queryByPlaceholderText(
+        "Search projects, environments, and commands",
+      ),
+    ).not.toBeInTheDocument();
+
+    fireEvent.change(search, { target: { value: "acme" } });
+    act(() => vi.advanceTimersByTime(299));
+    expect(onSearchTextChange).not.toHaveBeenCalled();
+    act(() => vi.advanceTimersByTime(1));
+    expect(onSearchTextChange).toHaveBeenCalledWith("acme");
+  });
+
+  it("shows the active environment filter as a chip that clears it", async () => {
+    const user = userEvent.setup();
+    const onClearEnvironmentFilter = vi.fn();
+    render(
+      <ProjectToolbar
+        {...baseProps}
+        activeEnvironmentLabel="Production"
+        onClearEnvironmentFilter={onClearEnvironmentFilter}
+      />,
+    );
+
+    await user.click(
+      screen.getByRole("button", {
+        name: "Clear Production environment filter",
+      }),
+    );
+    expect(onClearEnvironmentFilter).toHaveBeenCalledOnce();
   });
 });
