@@ -101,6 +101,7 @@
     "FROSTED_DESIGN.md",
     "COMMAND_PALETTE.md",
     "APP_SHELL.md",
+    "guidance.md",
     "CHANGELOG.md"
   ],
   "scripts": {
