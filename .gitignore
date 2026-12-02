@@ -58,6 +58,9 @@ copilot-instructions.md
 !CODE_OF_CONDUCT.md
 !CHANGELOG.md
 !MIGRATION.md
+# The package's adoption guides ship with it (see its "files").
+!packages/compose-react/FROSTED_DESIGN.md
+!packages/compose-react/COMMAND_PALETTE.md
 
 # local security scan tooling (contains credentials, never commit)
 scripts/scan.sh

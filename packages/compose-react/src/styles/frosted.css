@@ -1,0 +1,315 @@
+/*
+ * Blocks frosted look — opt-in stylesheet for @seliseblocks/genesis-os.
+ *
+ *   @import "@seliseblocks/genesis-os/frosted.css";
+ *
+ * Plain CSS (no Tailwind directives), unlayered on purpose so its rules win over Tailwind
+ * utilities. It reads the host's design tokens (`--card`, `--border`, `--primary`, ... as
+ * `H S% L%` triplets) and adds the glass tokens below. Without this file every genesis component
+ * keeps its current look: the classes and attributes it targets (`modal-glass`, `frost-pop`,
+ * `frost-field`, `frost-outline`, `frost-tabs`, `frost-tab`, `frost-overlay`, `data-card`,
+ * `data-skeleton`) are markers only.
+ *
+ * Two kinds of rule:
+ *  - global, for surfaces that float (dialogs, sheets, menus, tooltips), tabs and scrollbars;
+ *  - scoped to `.frost-scope`, the page frame that turns cards and tables to glass over the
+ *    dotted paper of `.frost-backdrop`. See the package's FROSTED_DESIGN.md.
+ */
+
+/* ── Tokens ─────────────────────────────────────────────────────────────── */
+:root {
+  --glass: hsl(0 0% 100% / 0.32);
+  --glass-solid: hsl(0 0% 100% / 0.94);
+  --glass-field: hsl(var(--card));
+  --glass-pop: hsl(0 0% 100% / 0.86);
+  --glass-button: hsl(0 0% 100% / 0.55);
+  --glass-button-hover: hsl(0 0% 100% / 0.9);
+  --modal-glass: hsl(0 0% 100% / 0.78);
+  --frost-divider: 214 18% 82%;
+  --frost-muted: 215 20% 34%;
+  --frost-chip: 205 63% 89%;
+  --frost-chip-foreground: 205 72% 26%;
+  --frost-skeleton: hsl(214 28% 62% / 0.24);
+  --frost-paper: 214 28% 93%;
+  --frost-dot: hsl(215 25% 52% / 0.62);
+  --frost-ring:
+    0 1px 2px hsl(222 26% 13% / 0.06),
+    0 12px 28px -12px hsl(218 40% 20% / 0.28),
+    0 30px 60px -30px hsl(218 45% 18% / 0.3);
+  --frost-ring-raised:
+    0 2px 4px hsl(222 26% 13% / 0.08),
+    0 18px 36px -14px hsl(218 40% 20% / 0.36),
+    0 40px 70px -32px hsl(218 45% 18% / 0.36);
+  --frost-scrim: hsl(215 28% 17% / 0.25);
+}
+
+.dark {
+  --glass: hsl(218 32% 18% / 0.4);
+  --glass-solid: hsl(218 30% 13% / 0.96);
+  --glass-pop: hsl(218 30% 13% / 0.9);
+  --glass-button: hsl(218 30% 18% / 0.5);
+  --glass-button-hover: hsl(218 30% 22% / 0.8);
+  --modal-glass: hsl(218 30% 13% / 0.8);
+  --frost-divider: 216 18% 30%;
+  --frost-muted: 215 17% 67%;
+  --frost-chip: 205 50% 26%;
+  --frost-chip-foreground: 205 80% 88%;
+  --frost-skeleton: hsl(214 30% 70% / 0.14);
+  --frost-paper: 218 42% 9%;
+  --frost-dot: hsl(217 21% 47% / 0.62);
+  --frost-ring: 0 16px 36px -24px hsl(0 0% 0% / 0.7);
+  --frost-ring-raised: 0 22px 44px -22px hsl(0 0% 0% / 0.8);
+  --frost-scrim: hsl(0 0% 0% / 0.45);
+}
+
+/* ── Page frame: dotted paper, glass cards and tables ───────────────────── */
+.frost-backdrop {
+  position: relative;
+  isolation: isolate;
+  background-color: hsl(var(--frost-paper));
+  background-image: radial-gradient(
+    circle at 10px 10px,
+    var(--frost-dot) 0 0.6px,
+    transparent 1.3px
+  );
+  background-size: 20px 20px;
+}
+
+.frost-scope [data-card],
+.frost-card {
+  --border: var(--frost-divider);
+  --muted-foreground: var(--frost-muted);
+  --secondary: var(--frost-chip);
+  --secondary-foreground: var(--frost-chip-foreground);
+  border-color: transparent;
+  border-radius: 0.5rem;
+  background: var(--glass);
+  box-shadow: var(--frost-ring);
+  -webkit-backdrop-filter: blur(1.5px);
+  backdrop-filter: blur(1.5px);
+}
+
+/* Glass nested in glass stays flat: one blur and one shadow per stack. */
+.frost-scope :is([data-card], .frost-card) :is([data-card], .frost-card) {
+  border-color: hsl(var(--frost-divider));
+  background: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* Tables on glass: see-through, labels small uppercase primary, sticky headers frosted. */
+.frost-scope table,
+.frost-scope thead,
+.frost-scope tbody td {
+  background-color: transparent;
+}
+.frost-scope thead > tr > th {
+  height: 40px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: hsl(var(--primary));
+}
+.frost-scope thead > tr > th :where(div, span, button, a) {
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+}
+.frost-scope thead.sticky {
+  background-color: var(--glass-solid);
+  -webkit-backdrop-filter: blur(12px) saturate(1.4);
+  backdrop-filter: blur(12px) saturate(1.4);
+}
+
+/* Skeletons: a flat slate tint that breathes. */
+.frost-scope [data-skeleton],
+.modal-glass [data-skeleton] {
+  background-color: var(--frost-skeleton);
+  animation: frost-skeleton 1.8s ease-in-out infinite;
+}
+@keyframes frost-skeleton {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+/* ── Fields, buttons, option cards (on the page frame and in modals) ────── */
+/* Fields are solid white (the card colour in dark) so typing stays crisp. */
+:is(.frost-scope, .modal-glass) .frost-field,
+:is(.frost-scope, .modal-glass) div.border.bg-background:has(> input) {
+  border-color: hsl(var(--frost-divider));
+  background-color: var(--glass-field);
+}
+:is(.frost-scope, .modal-glass) div.border.bg-background:has(> input) > input {
+  background-color: transparent;
+}
+
+/* Outline buttons: a translucent pane with a hairline, white on hover. */
+:is(.frost-scope, .modal-glass) .frost-outline {
+  border-color: hsl(var(--frost-divider));
+  background-color: var(--glass-button);
+  -webkit-backdrop-filter: blur(8px) saturate(1.4);
+  backdrop-filter: blur(8px) saturate(1.4);
+}
+:is(.frost-scope, .modal-glass) .frost-outline:is(:hover, :focus-visible) {
+  background-color: var(--glass-button-hover);
+}
+
+/* Option cards: a bordered card whose control is a radio, switch or checkbox. Solid white, a
+   primary tint when the radio is chosen. */
+:is(.frost-scope, .modal-glass)
+  .border:has(> [role="radio"], > [role="switch"], > [role="checkbox"]) {
+  background-color: hsl(var(--card));
+  background-image: none;
+}
+:is(.frost-scope, .modal-glass)
+  .border:has(> [role="radio"][data-state="checked"]) {
+  background-image: linear-gradient(
+    hsl(var(--primary) / 0.06),
+    hsl(var(--primary) / 0.06)
+  );
+}
+
+/* Read-only field tiles and drop zones: white, like the fields beside them. */
+:is(.frost-scope, .modal-glass)
+  .border:is(.rounded-sm, .rounded-md, .rounded-lg)[class*="bg-muted/"],
+:is(.frost-scope, .modal-glass) .border-dashed {
+  background-color: hsl(var(--card));
+}
+
+/* ── Floating surfaces (global) ─────────────────────────────────────────── */
+/* Dialogs, alert dialogs, drawers, sheets: frosted, heavier than cards. */
+.modal-glass {
+  --border: var(--frost-divider);
+  --muted-foreground: var(--frost-muted);
+  border-color: hsl(var(--frost-divider) / 0.7);
+  background: var(--modal-glass);
+  box-shadow: var(--frost-ring-raised);
+  -webkit-backdrop-filter: blur(24px) saturate(1.6);
+  backdrop-filter: blur(24px) saturate(1.6);
+}
+.modal-glass.grid {
+  border-width: 0;
+}
+.modal-glass :is([data-card], .frost-card) {
+  background: hsl(0 0% 100% / 0.45);
+  box-shadow: 0 0 0 1px hsl(var(--frost-divider) / 0.8);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.dark .modal-glass :is([data-card], .frost-card) {
+  background: hsl(218 30% 20% / 0.5);
+}
+
+/* Overlays: dim and blur behind a dialog; a side sheet only dims, so the page stays readable. */
+.frost-overlay {
+  background-color: var(--frost-scrim);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+}
+.frost-overlay.frost-overlay-plain {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* Menus, selects, popovers, hover cards, tooltips. */
+.frost-pop {
+  border-color: hsl(var(--frost-divider));
+  background: var(--glass-pop);
+  box-shadow:
+    0 0 0 1px hsl(var(--frost-divider)),
+    0 24px 60px -24px hsl(219 40% 20% / 0.4);
+  -webkit-backdrop-filter: blur(26px) saturate(1.5);
+  backdrop-filter: blur(26px) saturate(1.5);
+}
+.frost-pop [cmdk-root] {
+  background: transparent;
+}
+
+/* Tabs: underline tabs, the active one in primary on the row's hairline. */
+.frost-tabs {
+  height: 36px;
+  gap: 20px;
+  padding: 0;
+  border-bottom: 1px solid hsl(var(--border));
+  border-radius: 0;
+  background: transparent;
+}
+.frost-tab {
+  height: 100%;
+  padding: 0 2px;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: hsl(var(--muted-foreground));
+}
+.frost-tab:hover {
+  color: hsl(var(--foreground));
+}
+.frost-tab[data-state="active"] {
+  border-bottom-color: hsl(var(--primary));
+  background: transparent;
+  box-shadow: none;
+  color: hsl(var(--primary));
+}
+
+/* ── Scrollbars (global) ────────────────────────────────────────────────── */
+/* A 4px rounded thumb in the border colour, no track. Chromium ignores these rules on any element
+   that sets `scrollbar-width`, so that property is for Firefox only. */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--border)) transparent;
+  }
+}
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background-color: hsl(var(--border));
+  background-clip: padding-box;
+  border: 1px solid transparent;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background-color: hsl(var(--border-default, var(--border)));
+}
+
+/* ── Fallbacks ──────────────────────────────────────────────────────────── */
+@supports not (
+  (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+) {
+  .frost-scope [data-card],
+  .frost-card {
+    background: var(--glass-solid);
+  }
+  .modal-glass,
+  .frost-pop {
+    background: hsl(var(--popover));
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .frost-scope [data-card],
+  .frost-card,
+  .modal-glass,
+  .frost-pop {
+    background: hsl(var(--card));
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .frost-scope [data-skeleton],
+  .modal-glass [data-skeleton] {
+    animation: none;
+  }
+}

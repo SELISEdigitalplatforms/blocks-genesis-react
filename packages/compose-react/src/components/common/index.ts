@@ -22,3 +22,4 @@ export * from "./loading-button";
 export * from "./info-tool-tip";
 export * from "./filter-toolbar";
 export * from "./data-table";
+export * from "./command-palette";

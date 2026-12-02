@@ -9,6 +9,17 @@ import { filteredAppSwitcherData } from "./app-switcher.constant";
 import type { BlocksApp } from "./app-switcher.types";
 import { useAppRedirectUrls } from "./use-app-redirect-urls";
 
+/**
+ * Areas that are part of Blocks OS now. Another app may still list them as their own entries
+ * (while it sets their base URLs), but inside OS they are its own pages, so OS never offers them.
+ */
+const MERGED_INTO_OS = new Set([
+  "blocks-data",
+  "blocks-logic",
+  "blocks-localization",
+  "blocks-monitor",
+]);
+
 type AppSwitcherProps = {
   forwardedTo?: ForwardToPaths;
 };
@@ -18,7 +29,12 @@ export const AppSwitcher = ({ forwardedTo }: AppSwitcherProps) => {
   const config = useBlocksAppConfigStore((state) => state.getConfig());
 
   const filteredApps = useMemo(
-    () => filteredAppSwitcherData.filter((app) => app.id !== config.name),
+    () =>
+      filteredAppSwitcherData.filter(
+        (app) =>
+          app.id !== config.name &&
+          !(config.name === "blocks-os" && MERGED_INTO_OS.has(app.id)),
+      ),
     [config.name],
   );
 
