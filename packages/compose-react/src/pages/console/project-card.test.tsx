@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import type { ReactNode } from "react";
 import { render, screen, fireEvent } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 
 const h = vi.hoisted(() => ({
@@ -56,15 +57,26 @@ beforeEach(() => {
 });
 
 describe("ProjectCard", () => {
-  it("renders the project name and environment chips", () => {
+  it("renders the project name and environment badge", () => {
     wrap(
       <ProjectCard
         project={project as never}
         projects={[envA] as never}
         isShared={false}
+        description="Customer storefront"
+        repositoryLinks={["https://github.com/selise/storefront"]}
       />,
     );
     expect(screen.getByText("My Project")).toBeInTheDocument();
+    expect(screen.getByText("Customer storefront")).toBeInTheDocument();
+    expect(screen.getByText("Repositories")).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: /selise\/storefront/ }),
+    ).toHaveAttribute("href", "https://github.com/selise/storefront");
+    expect(screen.getByText("Private")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Production" }),
+    ).toBeInTheDocument();
   });
 
   it("shows 'No environments' when there are none", () => {
@@ -74,7 +86,35 @@ describe("ProjectCard", () => {
     expect(screen.getByText("No environments")).toBeInTheDocument();
   });
 
-  it("configures the project when the settings button is clicked", () => {
+  it("keeps multiple repositories compact and exposes all of them", async () => {
+    const user = userEvent.setup();
+    wrap(
+      <ProjectCard
+        project={project as never}
+        projects={[envA] as never}
+        isShared={false}
+        repositoryLinks={[
+          "https://github.com/selise/storefront",
+          "https://github.com/selise/api",
+        ]}
+      />,
+    );
+
+    expect(
+      screen.getByRole("button", { name: "Show 1 more repository" }),
+    ).toBeInTheDocument();
+    await user.click(
+      screen.getByRole("button", { name: "Show 1 more repository" }),
+    );
+    expect(screen.getByText("All repositories")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /selise\/api/ })).toHaveAttribute(
+      "href",
+      "https://github.com/selise/api",
+    );
+  });
+
+  it("configures the project from the icon action and explains it in a tooltip", async () => {
+    const user = userEvent.setup();
     wrap(
       <ProjectCard
         project={project as never}
@@ -82,12 +122,17 @@ describe("ProjectCard", () => {
         isShared={false}
       />,
     );
-    fireEvent.click(screen.getAllByRole("button")[0]!);
+    const configureButton = screen.getByRole("button", {
+      name: "Configure project",
+    });
+    await user.hover(configureButton);
+    expect(await screen.findByText("Configure Project")).toBeInTheDocument();
+    fireEvent.click(configureButton);
     expect(h.handleClick).toHaveBeenCalled();
     expect(useProjectStore.getState().selectedTenantGroup).toBe("tg1");
   });
 
-  it("opens a shared project from the icon beside its Shared tag", () => {
+  it("configures a shared project and shows its access state", () => {
     wrap(
       <ProjectCard
         project={project as never}
@@ -96,6 +141,7 @@ describe("ProjectCard", () => {
       />,
     );
 
+    // Upstream labels a shared project's action "Open shared project".
     fireEvent.click(
       screen.getByRole("button", { name: "Open shared project" }),
     );
@@ -105,7 +151,7 @@ describe("ProjectCard", () => {
     expect(screen.getByText("Shared")).toBeInTheDocument();
   });
 
-  it("hides the open icon on a shared project with nothing granted", () => {
+  it("disables configuration for a shared project with nothing granted", () => {
     wrap(
       <ProjectCard
         project={project as never}
@@ -117,11 +163,12 @@ describe("ProjectCard", () => {
 
     expect(screen.getByText("Shared")).toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: "Open shared project" }),
-    ).not.toBeInTheDocument();
+      screen.getByRole("button", { name: "Project access unavailable" }),
+    ).toBeDisabled();
   });
 
-  it("navigates to an environment dashboard on chip click", () => {
+  it("navigates to an environment dashboard from its badge", async () => {
+    const user = userEvent.setup();
     wrap(
       <ProjectCard
         project={project as never}
@@ -129,12 +176,56 @@ describe("ProjectCard", () => {
         isShared={false}
       />,
     );
-    const buttons = screen.getAllByRole("button");
-    fireEvent.click(buttons[buttons.length - 1]!);
+    await user.click(screen.getByRole("button", { name: "Production" }));
     expect(navigate).toHaveBeenCalledWith("/app/iA/dashboard");
   });
 
-  it("shows an overflow popover for more than three environments", () => {
+  it("fills each environment tag with its colour and keeps a disabled one shut", async () => {
+    const user = userEvent.setup();
+    wrap(
+      <ProjectCard
+        project={project as never}
+        projects={[{ ...envA, isDisabled: true }] as never}
+        isShared={false}
+      />,
+    );
+    const production = screen.getByRole("button", { name: "Production" });
+    expect(production.getAttribute("style")).toContain("background-color");
+    expect(production.getAttribute("aria-disabled")).toBe("true");
+    await user.click(production);
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it("draws the project's building only in city mode, and its folder otherwise", () => {
+    const { container, rerender } = wrap(
+      <ProjectCard
+        project={project as never}
+        projects={[envA] as never}
+        isShared={false}
+      />,
+    );
+    // The folder's pages carry data-environment; the building's floors carry data-floor.
+    expect(container.querySelector("[data-environment]")).not.toBeNull();
+    expect(container.querySelector("[data-floor]")).toBeNull();
+
+    rerender(
+      <MemoryRouter>
+        <TooltipProvider>
+          <ProjectCard
+            project={project as never}
+            projects={[envA] as never}
+            isShared={false}
+            showBuilding
+          />
+        </TooltipProvider>
+      </MemoryRouter>,
+    );
+    expect(container.querySelector("[data-floor]")).not.toBeNull();
+    expect(container.querySelector("[data-environment]")).toBeNull();
+  });
+
+  it("shows overflow environments behind a more badge", async () => {
+    const user = userEvent.setup();
     const many = [
       envA,
       { ...envA, itemId: "i2", environment: "staging" },
@@ -148,6 +239,13 @@ describe("ProjectCard", () => {
         isShared={false}
       />,
     );
-    expect(screen.getByText("+1 more")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Production" }),
+    ).toBeInTheDocument();
+    await user.click(
+      screen.getByRole("button", { name: "Show 3 more environments" }),
+    );
+    expect(screen.getByText("All environments")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "qa" })).toBeInTheDocument();
   });
 });

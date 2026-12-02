@@ -159,6 +159,12 @@ The ⌘K palette engine ships in this package (`CommandPalette` and its helpers 
 `frosted.css`. Its rules are in [COMMAND_PALETTE.md](./COMMAND_PALETTE.md); your app keeps a short
 guide next to its wrapper with only its registry, flows and actions.
 
+## Shell, console and project pages
+
+The Blocks One sidebar and top bar (`AppShell`), the console page and the project pages frame
+(`ProjectOverviewLayout`) also ship here. How to wire them, the menu model and the tokens they
+add are in [APP_SHELL.md](./APP_SHELL.md).
+
 ## 9. Gotchas
 
 - **Tailwind 4 colour aliases** resolve at `:root`. If you override `--border` or
@@ -182,3 +188,18 @@ guide next to its wrapper with only its registry, flows and actions.
 6. Selection, filter pills, section headings, sidebar language switcher.
 7. Skeletons for loading content; spinners only for actions.
 8. Check light and dark, phone width, reduced transparency, keyboard focus.
+
+## Shared deployment history
+
+`DeploymentHistory` is exported from the package root and `/components`.
+Pass `items` with ids, event titles, status badges, formatted start times, live duration nodes,
+scan actions, and navigation callbacks. The package owns the glass card and responsive rows;
+the host owns API calls, sorting, live timers, and pagination state.
+Use `title`, `description`, and `count` for the heading, and `footer` / `footerActions` for one
+count-and-pagination footer. `embedded` renders the latest-build rows transparently inside
+another card, without a second card surface or column heading.
+
+The sidebar language menu is the solid bordered Blocks One variant (`sidebar-language-menu`),
+which opens upward. Other floating menus remain frosted. Shared CSS-variable utilities use
+explicit `var()` values, so the same build works in Tailwind 3 and Tailwind 4 hosts without
+host-specific sidebar width or popup-origin patches.

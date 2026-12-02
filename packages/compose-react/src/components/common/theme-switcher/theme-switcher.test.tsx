@@ -157,4 +157,32 @@ describe("ThemeSwitcher", () => {
     expect(h.setTheme).toHaveBeenCalledWith("dark");
     expect(screen.queryByRole("menu")).not.toBeInTheDocument();
   });
+
+  it("segmented: shows the three modes inline, the current one pressed", async () => {
+    h.theme = "dark";
+    render(<ThemeSwitcher variant="segmented" />);
+
+    const group = screen.getByRole("group", { name: "Change theme" });
+    const light = screen.getByRole("button", { name: "Use light theme" });
+    expect(group).toContainElement(light);
+    expect(light).toHaveAttribute("aria-pressed", "false");
+    expect(light).toHaveAttribute("title", "Light mode");
+    expect(
+      screen.getByRole("button", { name: "Use dark theme" }),
+    ).toHaveAttribute("aria-pressed", "true");
+    expect(
+      screen.getByRole("button", { name: "Use system theme" }),
+    ).toHaveAttribute("title", "Follow system");
+
+    await userEvent.click(light);
+    expect(h.setTheme).toHaveBeenCalledWith("light");
+  });
+
+  it("segmented with labels: names each mode", () => {
+    render(<ThemeSwitcher variant="segmented" showLabels />);
+    expect(screen.getByRole("button", { name: "Light" })).toHaveTextContent(
+      "Light",
+    );
+    expect(screen.getByRole("button", { name: "Auto" })).toBeInTheDocument();
+  });
 });

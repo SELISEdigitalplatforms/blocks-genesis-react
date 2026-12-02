@@ -61,3 +61,4 @@ export * from "./menus";
 export * from "./render-elements";
 export * from "./dropdown-menu";
 export * from "./toaster";
+export * from "./folder-3d";

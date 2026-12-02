@@ -136,6 +136,38 @@
   }
 }
 
+/* Cards that lift on hover (`data-lift`: the console's project and resource cards) keep the lift
+   on glass, and a card linked to something hovered elsewhere (`data-linked`: a project card while
+   its tower is lifted in the workspace city) keeps its primary ring. The glass's own shadow
+   would otherwise replace both. */
+.frost-scope [data-card][data-lift]:is(:hover, :focus-visible) {
+  box-shadow: var(--frost-ring-raised);
+}
+.frost-scope [data-card][data-linked] {
+  box-shadow:
+    0 0 0 2px hsl(var(--primary) / 0.35),
+    var(--frost-ring-raised);
+}
+/* Clear glass at rest that fills on hover or focus (the console's resource cards). */
+.frost-scope .frost-hover-fill:is(:hover, :focus-visible) {
+  background: var(--glass-solid);
+}
+/* Row-card tables (`data-layout="row-cards"`: each row its own outlined card, the console's
+   project list) keep solid rows on the paper, tinted on hover and while linked. */
+.frost-scope table[data-layout="row-cards"] > tbody > tr > td {
+  background-color: hsl(var(--card));
+}
+.frost-scope
+  table[data-layout="row-cards"]
+  > tbody
+  > tr:is(:hover, :focus-within, [data-linked])
+  > td {
+  background-image: linear-gradient(
+    hsl(var(--primary) / 0.05),
+    hsl(var(--primary) / 0.05)
+  );
+}
+
 /* ── Fields, buttons, option cards (on the page frame and in modals) ────── */
 /* Fields are solid white (the card colour in dark) so typing stays crisp. */
 :is(.frost-scope, .modal-glass) .frost-field,
@@ -312,4 +344,14 @@
   .modal-glass [data-skeleton] {
     animation: none;
   }
+}
+
+/* Blocks One's sidebar language picker keeps its solid bordered menu, while
+   the other shared popovers retain the frosted treatment. */
+.sidebar-language-menu {
+  background: hsl(var(--popover));
+  border: 1px solid hsl(var(--border));
+  box-shadow: var(--shadow-sm, 0 1px 2px hsl(0 0% 0% / 0.05));
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }

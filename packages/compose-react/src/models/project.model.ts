@@ -32,6 +32,10 @@ export interface IProjectGroup {
   projects: IProject[];
   nonSharedProject: IProject[];
   isShared: boolean;
+  /** The project's description, when the API sends one (the console's cards show it). */
+  description?: string | null;
+  /** Repository URLs connected to the project, when the API sends them. */
+  repositoryLinks?: string[];
   /**
    * The caller's `menu::action` grants in this group, unioned across their environments.
    * Empty for a shared group whose owner has granted nothing; empty as well for a group the

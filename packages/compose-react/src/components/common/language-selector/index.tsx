@@ -71,7 +71,7 @@ export function LanguageSelector({
           side="top"
           sideOffset={8}
           collisionPadding={12}
-          className="w-[var(--radix-dropdown-menu-trigger-width)] min-w-52 p-1.5 motion-reduce:animate-none"
+          className="sidebar-language-menu w-[var(--radix-dropdown-menu-trigger-width)] min-w-52 p-1.5 motion-reduce:animate-none"
         >
           <DropdownMenuRadioGroup
             value={language}

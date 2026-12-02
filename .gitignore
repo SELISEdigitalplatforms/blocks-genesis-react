@@ -61,6 +61,7 @@ copilot-instructions.md
 # The package's adoption guides ship with it (see its "files").
 !packages/compose-react/FROSTED_DESIGN.md
 !packages/compose-react/COMMAND_PALETTE.md
+!packages/compose-react/APP_SHELL.md
 
 # local security scan tooling (contains credentials, never commit)
 scripts/scan.sh

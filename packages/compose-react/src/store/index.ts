@@ -6,3 +6,4 @@ export * from "./app-config.store";
 export * from "./language-view.store";
 export * from "./layout-settings.store";
 export * from "./user.store";
+export * from "./sidebar-layout.store";

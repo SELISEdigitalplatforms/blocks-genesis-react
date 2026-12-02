@@ -94,4 +94,29 @@ describe("UserDropdownMenu", () => {
       expect(replace).toHaveBeenCalledWith("https://app.test/login"),
     );
   });
+
+  it("takes a custom trigger and an Appearance row", async () => {
+    const user = userEvent.setup();
+    wrap(
+      <UserDropdownMenu
+        align="start"
+        showThemeToggle
+        trigger={
+          <button type="button" aria-label="Account">
+            Jane
+          </button>
+        }
+      />,
+    );
+    expect(
+      screen.queryByRole("button", { name: "Open user menu" }),
+    ).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Account" }));
+    expect(
+      screen.getByRole("group", { name: "Appearance" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Use dark theme" }),
+    ).toBeInTheDocument();
+  });
 });

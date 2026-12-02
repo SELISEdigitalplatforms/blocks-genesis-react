@@ -1,6 +1,7 @@
 import { useT } from "@/i18n";
 import { Button } from "@/components/core/button";
-import { Building2, Check, LogOut, UserRound } from "lucide-react";
+import { Building2, Check, LogOut, Palette, UserRound } from "lucide-react";
+import type { ReactElement } from "react";
 import { Link } from "react-router";
 import {
   DropdownMenu,
@@ -25,6 +26,7 @@ import { cn } from "@/lib";
 import { useGetMyOrganizations } from "@/hooks/use-organization";
 import { useGetUserInfo } from "@/hooks/use-user";
 import { useBlocksAppConfigStore } from "@/hooks/use-blocks-app-config-store";
+import { ThemeSwitcher } from "@/components/common/theme-switcher/theme-switcher";
 
 function UserAvatar({ size = "sm" }: { size?: "sm" | "lg" }) {
   const { userDetails: userData } = useUserStore();
@@ -57,7 +59,20 @@ function UserAvatar({ size = "sm" }: { size?: "sm" | "lg" }) {
   );
 }
 
-export function UserDropdownMenu() {
+export type UserDropdownMenuProps = {
+  /** Replaces the avatar button (it receives the menu's trigger props), e.g. the sidebar's account row. */
+  trigger?: ReactElement;
+  /** Which edge of the trigger the menu lines up with. Defaults to `end`. */
+  align?: "start" | "center" | "end";
+  /** Adds an Appearance row (segmented `ThemeSwitcher`), for shells with no sidebar footer. */
+  showThemeToggle?: boolean;
+};
+
+export function UserDropdownMenu({
+  trigger,
+  align = "end",
+  showThemeToggle = false,
+}: UserDropdownMenuProps = {}) {
   const { t } = useT("genesis.shared");
   const { name } = useBlocksAppConfigStore((state) => state.config);
   const { data } = useGetUserInfo();
@@ -93,18 +108,20 @@ export function UserDropdownMenu() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button
-          variant="link"
-          size="icon"
-          className="relative h-10 w-10 overflow-hidden rounded-full bg-[hsl(var(--avatar-surface-default))] p-0 text-base font-normal text-[hsl(var(--avatar-text-high-emphasis))] hover:no-underline focus-visible:ring-2 focus-visible:ring-offset-2"
-          aria-label={t("USER_DROPDOWN_MENU.OPEN_MENU")}
-        >
-          <UserAvatar size="sm" />
-        </Button>
+        {trigger ?? (
+          <Button
+            variant="link"
+            size="icon"
+            className="relative h-10 w-10 overflow-hidden rounded-full bg-[hsl(var(--avatar-surface-default))] p-0 text-base font-normal text-[hsl(var(--avatar-text-high-emphasis))] hover:no-underline focus-visible:ring-2 focus-visible:ring-offset-2"
+            aria-label={t("USER_DROPDOWN_MENU.OPEN_MENU")}
+          >
+            <UserAvatar size="sm" />
+          </Button>
+        )}
       </DropdownMenuTrigger>
 
       <DropdownMenuContent
-        align="end"
+        align={align}
         className="w-[320px] overflow-hidden rounded-xl border border-border/80 bg-background p-0 shadow-xl"
       >
         {/* Header */}
@@ -203,6 +220,28 @@ export function UserDropdownMenu() {
             </div>
           </DropdownMenuGroup>
         </RenderConditionally>
+
+        {showThemeToggle && (
+          <>
+            <DropdownMenuSeparator className="my-0 bg-border/80" />
+            <div
+              role="group"
+              aria-label={t("THEME_SWITCHER.APPEARANCE")}
+              className="flex items-center justify-between gap-3 px-5 py-3.5"
+            >
+              <div className="flex items-center gap-4">
+                <Palette
+                  className="h-5 w-5 shrink-0 text-foreground/90"
+                  aria-hidden
+                />
+                <span className="text-sm font-medium">
+                  {t("THEME_SWITCHER.APPEARANCE")}
+                </span>
+              </div>
+              <ThemeSwitcher variant="segmented" />
+            </div>
+          </>
+        )}
 
         <DropdownMenuSeparator className="my-0 bg-border/80" />
 
