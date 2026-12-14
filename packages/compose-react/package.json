@@ -176,7 +176,7 @@
     "react-syntax-highlighter": "^16.1.1",
     "tsup": "catalog:",
     "typescript": "catalog:",
-    "vite": "^8.1.5",
+    "vite": "^8.4.2",
     "vite-tsconfig-paths": "^6.1.1",
     "vitest": "^4.1.10"
   },
