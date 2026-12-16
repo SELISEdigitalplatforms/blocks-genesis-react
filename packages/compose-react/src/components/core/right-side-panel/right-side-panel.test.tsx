@@ -1,5 +1,12 @@
-import { describe, it, expect, beforeEach, vi } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
+import { usePlatformBannerLayoutStore } from "@/components/common/platform-banner/platform-banner-layout";
 import {
   RightSidePanel,
   RightSidePanelBody,
@@ -215,5 +222,43 @@ describe("RightSidePanel (resize drag)", () => {
     // implementation only wrote the resolved width on pointerup, so the
     // panel never visually changed during a drag).
     expect(style).toMatch(/--right-side-panel-resolved-width/);
+  });
+});
+
+describe("RightSidePanel (platform banners)", () => {
+  const panelTop = () =>
+    document.querySelector<HTMLElement>('[data-slot="right-side-panel"]')!.style
+      .top;
+
+  const renderWithOffset = () =>
+    render(
+      <RightSidePanelProvider defaultOpen topOffset={60}>
+        <RightSidePanel ariaLabel="Assistant">
+          <RightSidePanelBody>Body content</RightSidePanelBody>
+        </RightSidePanel>
+      </RightSidePanelProvider>,
+    );
+
+  afterEach(() => {
+    usePlatformBannerLayoutStore.setState({ shown: false });
+  });
+
+  it("keeps its top at the header height while no banner shows (H9, C1)", () => {
+    renderWithOffset();
+    expect(panelTop()).toBe("60px");
+  });
+
+  it("starts below the banners while they show (H9)", () => {
+    usePlatformBannerLayoutStore.setState({ shown: true });
+    renderWithOffset();
+    expect(panelTop()).toBe("calc(60px + var(--platform-banner-height, 0px))");
+  });
+
+  it("follows the banners appearing and going away", () => {
+    renderWithOffset();
+    act(() => usePlatformBannerLayoutStore.setState({ shown: true }));
+    expect(panelTop()).toBe("calc(60px + var(--platform-banner-height, 0px))");
+    act(() => usePlatformBannerLayoutStore.setState({ shown: false }));
+    expect(panelTop()).toBe("60px");
   });
 });
