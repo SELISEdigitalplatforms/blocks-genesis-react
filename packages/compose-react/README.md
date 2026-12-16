@@ -138,6 +138,20 @@ createRoot(document.getElementById("root")!).render(
 
 `BlocksAppLayout` takes a `config` with the service `name` (one of the `ServiceName` union values, for example `"blocks-os"` or `"blocks-monitor"`) and an `appLogoUrl` (a string, or `{ dark, light }` variants).
 
+### Platform banners
+
+`BlocksAppLayout` can show the platform banners an admin targets at the app (Platform admin → Banners in the Blocks OS console) at the top of every signed-in page: up to three strips, each with an optional details window and close button. It is off unless the app sets `platformBanners: true`; an app that only updates the package sees no change.
+
+```tsx
+<BlocksAppLayout config={{ name: "blocks-release", platformBanners: true }}>
+  <RouterProvider router={router} />
+</BlocksAppLayout>
+```
+
+- **`name` is the app sent to the server.** With banners on, pass the app's own id, one of `blocks-os`, `blocks-iam`, `blocks-agents`, `blocks-release`, `blocks-utilities` or `blocks-studio`. Another value gets no banners.
+- **A `QueryClientProvider` must sit above `BlocksAppLayout`**, as in the Quick Start: the banners use the app's QueryClient. Without one, no banners show and the app renders as usual.
+- **Nothing else to add.** The banners call `BLOCKS_OS_BASE_URL` with the app's `BLOCKS_X_BLOCKS_KEY` and cookies, never refresh the token or sign anyone out, and refresh every 5 minutes while the tab is visible. Their texts are in `genesis.shared`. They bring no CSS file: while banners show, one `<style>` element moves the console header, the dashboard layout and the right side panel below them. The details window and its Markdown code load only when a window opens.
+
 ## Package Exports
 
 The main entry (`@seliseblocks/genesis-os`) re-exports everything below. Subpath imports keep intent clearer and are what the Blocks applications use.
