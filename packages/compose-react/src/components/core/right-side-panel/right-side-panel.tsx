@@ -8,6 +8,7 @@ import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useRightSidePanel } from "./use-right-side-panel";
 import { useLayoutSettingsStore } from "@/store/layout-settings.store";
+import { usePlatformBannerLayoutStore } from "@/components/common/platform-banner/platform-banner-layout";
 import { RenderConditionally } from "../render-elements/render-conditionally";
 import { RightSidePanelResizer } from "./right-side-panel-resizer";
 
@@ -67,6 +68,8 @@ function DesktopPanel({
     topOffset,
   } = useRightSidePanel();
   const { setLayoutSetting } = useLayoutSettingsStore();
+  // While platform banners show above the page, the dashboard header sits that much lower.
+  const bannersShown = usePlatformBannerLayoutStore((state) => state.shown);
   const containerRef = React.useRef<HTMLDivElement | null>(null);
 
   React.useLayoutEffect(() => {
@@ -141,7 +144,9 @@ function DesktopPanel({
           )}
           style={
             {
-              top: topOffset,
+              top: bannersShown
+                ? `calc(${topOffset} + var(--platform-banner-height, 0px))`
+                : topOffset,
               width: `var(--right-side-panel-resolved-width, ${liveWidth})`,
               minWidth: sizing.minWidth,
               maxWidth: sizing.maxWidth,

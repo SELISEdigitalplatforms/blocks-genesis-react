@@ -60,6 +60,28 @@ describe("BlocksAppLayout", () => {
     expect(screen.getByTestId("toaster")).toBeInTheDocument();
   });
 
+  it("renders no platform banners and asks for none without the option (C1)", async () => {
+    const fetchSpy = vi.spyOn(globalThis, "fetch");
+    renderLayout("blocks-release");
+    await Promise.resolve();
+
+    expect(
+      screen.queryByRole("region", { name: "Notices" }),
+    ).not.toBeInTheDocument();
+    expect(
+      fetchSpy.mock.calls.some(([url]) =>
+        String(url).includes("/PlatformBanners/"),
+      ),
+    ).toBe(false);
+    expect(document.documentElement).not.toHaveAttribute(
+      "data-platform-banners",
+    );
+    expect(
+      document.head.querySelector("style[data-platform-banners]"),
+    ).toBeNull();
+    fetchSpy.mockRestore();
+  });
+
   describe("userBaseUrl", () => {
     const iamBaseUrl = "https://dev-iam.blocksdevelopers.com";
 

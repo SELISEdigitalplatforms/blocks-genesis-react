@@ -28,4 +28,19 @@ describe("CreateAppConfigStore", () => {
     store.getState().resetConfig();
     expect(store.getState().getConfig().name).toBe("blocks-iam");
   });
+
+  it("leaves platform banners off unless the app turns them on (A1)", () => {
+    expect(
+      CreateAppConfigStore().getState().getConfig().platformBanners,
+    ).toBeUndefined();
+    const store = CreateAppConfigStore({
+      name: "blocks-release",
+      platformBanners: true,
+    });
+    expect(store.getState().getConfig()).toEqual({
+      name: "blocks-release",
+      appLogoUrl: "",
+      platformBanners: true,
+    });
+  });
 });

@@ -1,4 +1,6 @@
 import { Toaster } from "@/components/core";
+// Direct import (no barrel file), so the banner window and its Markdown view stay out of this module's chunk.
+import { PlatformBannerStack } from "@/components/common/platform-banner/platform-banner-stack";
 import { BlocksAppLayoutContext } from "@/contexts";
 import {
   CreateAppConfigStore,
@@ -57,6 +59,7 @@ export const BlocksAppLayout = ({ children, config }: BlocksAppLayoutProps) => {
   return (
     <BlocksAppLayoutContext.Provider value={store}>
       <DocumentLanguage />
+      {config?.platformBanners === true && <PlatformBannerStack />}
       {children}
       <Toaster />
     </BlocksAppLayoutContext.Provider>
