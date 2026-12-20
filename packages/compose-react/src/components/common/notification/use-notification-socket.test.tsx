@@ -8,6 +8,7 @@ const h = vi.hoisted(() => ({
   connect: vi.fn(),
   disconnect: vi.fn(),
   on: vi.fn(),
+  off: vi.fn(),
   getNotificationConfig: vi.fn(),
   configData: undefined as unknown,
 }));
@@ -16,7 +17,7 @@ vi.mock("@/services/notification-listener.service", () => ({
   notificationListenerService: {
     connect: h.connect,
     disconnect: h.disconnect,
-    connection: { on: h.on },
+    connection: { on: h.on, off: h.off },
   },
 }));
 vi.mock("@/services/notification.service", () => ({
@@ -156,5 +157,48 @@ describe("useNotificationSocket", () => {
 
     expect(errorSpy).toHaveBeenCalled();
     expect(invalidate).not.toHaveBeenCalled();
+  });
+
+  it("removes its handlers when the configs are fetched again, so one message is handled once", () => {
+    h.configData = { configurations: [{ notifyMethod: "OnNotice" }] };
+    const { rerender } = renderHook(() => useNotificationSocket(), { wrapper });
+    const first = h.on.mock.calls[0]?.[1];
+
+    h.configData = { configurations: [{ notifyMethod: "OnNotice" }] };
+    rerender();
+
+    expect(h.off).toHaveBeenCalledTimes(1);
+    expect(h.off).toHaveBeenCalledWith("OnNotice", first);
+    expect(h.on).toHaveBeenCalledTimes(2);
+    expect(h.on.mock.calls[1]?.[1]).not.toBe(first);
+  });
+
+  it("removes exactly its own handlers on unmount", () => {
+    h.configData = {
+      configurations: [
+        { notifyMethod: "OnNotice" },
+        { notifyMethod: "schema-import" },
+      ],
+    };
+    const { unmount } = renderHook(() => useNotificationSocket(), { wrapper });
+    const registered = h.on.mock.calls.map(([method, handler]) => [
+      method,
+      handler,
+    ]);
+
+    unmount();
+
+    expect(h.off.mock.calls).toEqual(registered);
+  });
+
+  it("keeps its handlers while the configs stay the same", () => {
+    const configData = { configurations: [{ notifyMethod: "OnNotice" }] };
+    h.configData = configData;
+    const { rerender } = renderHook(() => useNotificationSocket(), { wrapper });
+
+    rerender();
+
+    expect(h.on).toHaveBeenCalledTimes(1);
+    expect(h.off).not.toHaveBeenCalled();
   });
 });
