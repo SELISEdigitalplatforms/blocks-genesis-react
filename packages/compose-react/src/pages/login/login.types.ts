@@ -38,6 +38,11 @@ export interface BlocksLoginPageProps {
   loginLabel?: string;
   docsUrl?: string;
   footerLink?: { label: string; url: string };
+  /** Whether to render the Sign up control. False when the tenant has signup off. */
+  showSignUp?: boolean;
+  /** Asks IAM where the signup page is, then navigates there. */
+  onSignUp?: () => void | Promise<void>;
+  isSignUpLoading?: boolean;
   // Was LoginCarouselItem[] — widened to accept either shape
   carouselItems?: (LoginCarouselItem | BlocksProduct)[];
 }

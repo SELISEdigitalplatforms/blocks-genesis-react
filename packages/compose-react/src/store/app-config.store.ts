@@ -20,6 +20,11 @@ export interface AppConfig {
         light?: string;
       }
     | string;
+  /**
+   * Shows the platform banners an admin targeted at this app (`name`) at the top of every signed-in page.
+   * Off unless set to `true`; needs a `QueryClientProvider` above `BlocksAppLayout`.
+   */
+  platformBanners?: boolean;
 }
 
 export interface AppConfigStoreState {

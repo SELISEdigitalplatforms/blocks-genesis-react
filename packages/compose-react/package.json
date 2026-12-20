@@ -1,9 +1,14 @@
 {
   "name": "@seliseblocks/genesis-os",
-  "version": "4.2.0",
+  "version": "4.3.5",
   "description": "React app-shell composition package for SELISE Genesis OS",
   "author": "SELISE Blocks",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/SELISEdigitalplatforms/blocks-genesis-react.git",
+    "directory": "packages/compose-react"
+  },
   "type": "module",
   "sideEffects": false,
   "exports": {
@@ -47,6 +52,11 @@
       "import": "./dist/hooks/index.js",
       "require": "./dist/hooks/index.cjs"
     },
+    "./observability": {
+      "types": "./dist/observability/index.d.ts",
+      "import": "./dist/observability/index.js",
+      "require": "./dist/observability/index.cjs"
+    },
     "./lib": {
       "types": "./dist/lib/index.d.ts",
       "import": "./dist/lib/index.js",
@@ -66,6 +76,16 @@
       "types": "./dist/pages/index.d.ts",
       "import": "./dist/pages/index.js",
       "require": "./dist/pages/index.cjs"
+    },
+    "./i18n": {
+      "types": "./dist/i18n/index.d.ts",
+      "import": "./dist/i18n/index.js",
+      "require": "./dist/i18n/index.cjs"
+    },
+    "./eslint": {
+      "types": "./dist/eslint/index.d.ts",
+      "import": "./dist/eslint/index.js",
+      "require": "./dist/eslint/index.cjs"
     },
     "./package.json": "./package.json"
   },
@@ -92,7 +112,7 @@
     "@dnd-kit/core": "^6.3.1",
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
-    "@hookform/resolvers": "^5.4.3",
+    "@hookform/resolvers": "^5.9.2",
     "@microsoft/signalr": "^10.0.0",
     "@radix-ui/react-accordion": "^1.2.20",
     "@radix-ui/react-alert-dialog": "^1.1.23",
@@ -122,6 +142,7 @@
     "@radix-ui/react-toggle": "^1.1.18",
     "@radix-ui/react-toggle-group": "^1.1.19",
     "@radix-ui/react-tooltip": "^1.2.16",
+    "@rollbar/react": "^1.0.0",
     "@tanstack/react-table": "8.21.3",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
@@ -136,11 +157,14 @@
     "react-day-picker": "8.10.2",
     "react-dropzone": "^19.1.1",
     "react-hook-form": "^7.83.0",
+    "react-markdown": "^10.1.0",
     "react-resizable-panels": "^3.0.6",
     "recharts": "2.15.4",
+    "remark-gfm": "^4.0.1",
+    "rollbar": "^3.1.0",
     "tailwind-merge": "^3.6.0",
     "vaul": "^1.1.2",
-    "zod": "^3.25.76"
+    "zod": "^4.6.7"
   },
   "peerDependencies": {
     "@tanstack/react-query": "^5.0.0",
@@ -167,7 +191,7 @@
     "@types/react-dom": "catalog:",
     "@types/react-syntax-highlighter": "^15.5.13",
     "@vitejs/plugin-react": "^6.0.4",
-    "@vitest/coverage-v8": "^4.1.10",
+    "@vitest/coverage-v8": "^4.1.12",
     "eslint": "catalog:",
     "jsdom": "^29.1.1",
     "msw": "^2.15.0",
@@ -178,7 +202,7 @@
     "typescript": "catalog:",
     "vite": "^8.4.2",
     "vite-tsconfig-paths": "^6.1.1",
-    "vitest": "^4.1.10"
+    "vitest": "^4.1.12"
   },
   "publishConfig": {
     "access": "public"

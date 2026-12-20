@@ -1,4 +1,5 @@
 "use client";
+import { useT } from "@/i18n";
 
 import * as React from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
@@ -7,6 +8,7 @@ import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useRightSidePanel } from "./use-right-side-panel";
 import { useLayoutSettingsStore } from "@/store/layout-settings.store";
+import { usePlatformBannerLayoutStore } from "@/components/common/platform-banner/platform-banner-layout";
 import { RenderConditionally } from "../render-elements/render-conditionally";
 import { RightSidePanelResizer } from "./right-side-panel-resizer";
 
@@ -66,6 +68,8 @@ function DesktopPanel({
     topOffset,
   } = useRightSidePanel();
   const { setLayoutSetting } = useLayoutSettingsStore();
+  // While platform banners show above the page, the dashboard header sits that much lower.
+  const bannersShown = usePlatformBannerLayoutStore((state) => state.shown);
   const containerRef = React.useRef<HTMLDivElement | null>(null);
 
   React.useLayoutEffect(() => {
@@ -140,7 +144,9 @@ function DesktopPanel({
           )}
           style={
             {
-              top: topOffset,
+              top: bannersShown
+                ? `calc(${topOffset} + var(--platform-banner-height, 0px))`
+                : topOffset,
               width: `var(--right-side-panel-resolved-width, ${liveWidth})`,
               minWidth: sizing.minWidth,
               maxWidth: sizing.maxWidth,
@@ -269,12 +275,13 @@ const RightSidePanelClose = React.forwardRef<
   React.ButtonHTMLAttributes<HTMLButtonElement>
 >(({ className, ...props }, ref) => {
   const { isMobile, close } = useRightSidePanel();
+  const { t } = useT("genesis.shared");
   const Comp = isMobile ? DrawerPrimitive.Close : DialogPrimitive.Close;
   return (
     <Comp
       ref={ref as React.Ref<HTMLButtonElement>}
       data-slot="right-side-panel-close"
-      aria-label="Close panel"
+      aria-label={t("RIGHT_SIDE_PANEL.CLOSE_PANEL")}
       className={cn(
         "ring-offset-background focus:ring-ring rounded-sm opacity-70 transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-offset-2",
         className,
@@ -286,7 +293,7 @@ const RightSidePanelClose = React.forwardRef<
       {...props}
     >
       <X className="h-4 w-4" aria-hidden />
-      <span className="sr-only">Close</span>
+      <span className="sr-only">{t("common:CLOSE")}</span>
     </Comp>
   );
 });
