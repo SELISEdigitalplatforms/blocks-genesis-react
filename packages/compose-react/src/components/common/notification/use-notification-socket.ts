@@ -21,26 +21,33 @@ export function useNotificationSocket() {
   useEffect(() => {
     if (!configData?.configurations) return;
 
-    configData.configurations.forEach((config) => {
-      notificationListenerService.connection.on(
-        config.notifyMethod,
-        (message: string) => {
-          notificationService.getNotificationConfig(config, message);
-          try {
-            const notice =
-              typeof message === "string" ? JSON.parse(message) : message;
-            const denom = JSON.parse(
-              notice.denormalizedPayload,
-            ) as IDenormalizedPayload;
+    const handlers = configData.configurations.map((config) => {
+      const handler = (message: string) => {
+        notificationService.getNotificationConfig(config, message);
+        try {
+          const notice =
+            typeof message === "string" ? JSON.parse(message) : message;
+          const denom = JSON.parse(
+            notice.denormalizedPayload,
+          ) as IDenormalizedPayload;
 
-            if (denom?.title || denom?.description) {
-              queryClient.invalidateQueries({ queryKey: ["notifications"] });
-            }
-          } catch (error) {
-            console.error("Error processing notification message:", error);
+          if (denom?.title || denom?.description) {
+            queryClient.invalidateQueries({ queryKey: ["notifications"] });
           }
-        },
-      );
+        } catch (error) {
+          console.error("Error processing notification message:", error);
+        }
+      };
+      notificationListenerService.connection.on(config.notifyMethod, handler);
+      return { method: config.notifyMethod, handler };
     });
+
+    // Remove exactly these handlers when the configs change or the hook unmounts, so a refetch of the configs
+    // does not add a second handler and one message is not dispatched twice.
+    return () => {
+      for (const { method, handler } of handlers) {
+        notificationListenerService.connection.off(method, handler);
+      }
+    };
   }, [configData, queryClient]);
 }
