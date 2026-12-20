@@ -1,6 +1,8 @@
+import { useT } from "@/i18n";
 import { useBlocksAppConfigStore } from "@/hooks/use-blocks-app-config-store";
 import { ThemeSwitcher } from "..";
 import { Logo } from "../logo";
+import { LanguageSelector } from "../language-selector";
 
 export type LoginHeaderProps = {
   docsUrl?: string;
@@ -13,6 +15,7 @@ export const LoginHeader = ({
   blocksUrl = "https://seliseblocks.com",
   githubUrl = "https://github.com/SELISEdigitalplatforms",
 }: LoginHeaderProps) => {
+  const { t } = useT("genesis.shared");
   const {
     config: { appLogoUrl },
   } = useBlocksAppConfigStore((state) => state);
@@ -36,26 +39,37 @@ export const LoginHeader = ({
       />
 
       <div className="nav-right">
-        <a href={docsUrl} target="_blank" rel="noreferrer" className="nav-link">
-          Docs
-        </a>
-        <a
-          href={blocksUrl}
-          target="_blank"
-          rel="noreferrer"
-          className="nav-link"
-        >
-          Blocks
-        </a>
-        <a
-          href={githubUrl}
-          target="_blank"
-          rel="noreferrer"
-          className="nav-link"
-        >
-          GitHub
-        </a>
-        <ThemeSwitcher />
+        <div className="nav-links">
+          <a
+            href={docsUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="nav-link"
+          >
+            {t("LOGIN_HEADER.DOCS")}
+          </a>
+          <a
+            href={blocksUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="nav-link"
+          >
+            {t("LOGIN_HEADER.BLOCKS")}
+          </a>
+          <a
+            href={githubUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="nav-link"
+          >
+            {t("LOGIN_HEADER.GITHUB")}
+          </a>
+        </div>
+        <LanguageSelector className="nav-link" />
+        <ThemeSwitcher
+          className="nav-link inline-flex items-center gap-1.5"
+          showChevron={false}
+        />
       </div>
     </nav>
   );

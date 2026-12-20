@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import {
   Button,
   DesktopMenuItem,
@@ -22,6 +23,7 @@ export function SidebarMenuDesktop({
   redirectPaths,
   navigationMenus,
 }: SideBarMenuProps) {
+  const { t } = useT("genesis.shared");
   const { isSidebarOpen, toggleSidebar } = useContext(SidebarContext);
   const { appLightLogo, appDarkLogo } = useLogo();
   const icon = useIcon();
@@ -32,7 +34,7 @@ export function SidebarMenuDesktop({
 
   return (
     <div
-      className={`hidden h-screen shrink-0 flex-col border-r bg-background transition-[width] duration-300 ease-in-out md:flex ${isSidebarOpen ? "w-60" : "w-14"}`}
+      className={`hidden h-screen shrink-0 flex-col overflow-hidden border-r bg-background transition-[width] duration-300 ease-in-out md:flex ${isSidebarOpen ? "w-60" : "w-14"}`}
     >
       <div className="flex h-[60px] shrink-0 items-center justify-between border-b bg-background px-3">
         <Link
@@ -48,7 +50,7 @@ export function SidebarMenuDesktop({
               <Logo
                 lightSrc={appLightLogo}
                 darkSrc={appDarkLogo}
-                alt="Logo"
+                alt={t("SIDEBAR.LOGO_ALT")}
                 className="h-full w-full object-contain"
               />
             }
@@ -69,7 +71,7 @@ export function SidebarMenuDesktop({
       {isSidebarOpen ? (
         <div className="border-b px-2 pb-2 pt-2">
           <p className="mb-1 px-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-            Workspace
+            {t("SIDEBAR_DESKTOP_VIEW.WORKSPACE")}
           </p>
           <div className="space-y-0.5">
             <ProjectList redirectPaths={redirectPaths} />

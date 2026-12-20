@@ -315,6 +315,29 @@ export const blocksLoginStyles = `
 .blocksLogin-page .cta-docs svg { transition: transform 0.25s var(--ease-out-expo); }
 .blocksLogin-page .cta-docs:hover svg { transform: translateX(4px); }
 
+.blocksLogin-page .cta-signup {
+  margin-top: 18px;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--muted);
+  opacity: 0;
+  transform: translateY(12px);
+  animation: blocksLogin-fadeUp 0.7s var(--ease-out-expo) 1.45s forwards;
+}
+.blocksLogin-page .cta-signup-link {
+  display: inline-flex; align-items: center; gap: 6px;
+  color: var(--accent2); text-decoration: none; font-weight: 600;
+  transition: gap 0.25s var(--ease-out-expo), text-shadow 0.25s ease;
+  /* Renders as a button: it asks IAM for the signup URL rather than linking to one,
+     so the UA button styling has to be reset back to the inline-link look. */
+  background: none; border: 0; padding: 0; margin: 0;
+  font: inherit; font-weight: 600; cursor: pointer;
+}
+.blocksLogin-page .cta-signup-link:disabled { cursor: default; opacity: 0.7; }
+.blocksLogin-page .cta-signup-link:hover:not(:disabled) { gap: 10px; text-shadow: 0 0 10px var(--accent2-glow); }
+.blocksLogin-page .cta-signup-link svg { transition: transform 0.25s var(--ease-out-expo); }
+.blocksLogin-page .cta-signup-link:hover:not(:disabled) svg { transform: translateX(3px); }
+
 .blocksLogin-page .col-right {
   display: flex; flex-direction: column; min-height: 0; overflow: hidden;
   opacity: 0; transform: translateX(20px);
@@ -465,6 +488,7 @@ export const blocksLoginStyles = `
 
 @media (max-width: 600px) {
   .blocksLogin-page .site-nav { padding: 0 22px; }
+  .blocksLogin-page .nav-right { gap: 8px; }
   .blocksLogin-page .nav-links { display: none; }
   .blocksLogin-page .main { padding: calc(var(--nav-h) + 28px) 22px 80px; }
   .blocksLogin-page .title-main { font-size: 1.8rem; }
@@ -473,6 +497,7 @@ export const blocksLoginStyles = `
   .blocksLogin-page .features { gap: 8px; }
   .blocksLogin-page .feature-pill { padding: 5px 10px; font-size: 0.58rem; }
   .blocksLogin-page .cta-row { gap: 18px; }
+  .blocksLogin-page .cta-signup { font-size: 0.78rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
