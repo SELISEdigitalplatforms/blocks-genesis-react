@@ -1,11 +1,17 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { Dialog } from "@/components/core/dialog/dialog";
 import { PlatformBannerDetails } from "./platform-banner-details";
 import PlatformBannerDialog from "./platform-banner-dialog";
+import { platformBannerMarkdownChunk } from "./platform-banner-markdown-chunk";
 
 const details = { title: "Planned work", content: "Maintenance **tonight**." };
+
+// The first load of the Markdown renderer can take longer than a query's 1 s wait when the whole suite runs.
+beforeAll(async () => {
+  await platformBannerMarkdownChunk.load();
+}, 30_000);
 
 describe("PlatformBannerDetails (H4, H13, §4)", () => {
   it("renders the inline card for an admin preview", async () => {

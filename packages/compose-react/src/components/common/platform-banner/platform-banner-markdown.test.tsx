@@ -1,8 +1,13 @@
 import { render, screen, waitFor } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import type { ReactElement } from "react";
 import { PlatformBannerMarkdown } from "./platform-banner-markdown";
 import { platformBannerMarkdownChunk } from "./platform-banner-markdown-chunk";
+
+// The first load of the Markdown renderer can take longer than a query's 1 s wait when the whole suite runs.
+beforeAll(async () => {
+  await platformBannerMarkdownChunk.load();
+}, 30_000);
 
 /** Renders, then waits for the lazily loaded renderer to fill the wrapper. */
 const renderMarkdown = async (ui: ReactElement) => {

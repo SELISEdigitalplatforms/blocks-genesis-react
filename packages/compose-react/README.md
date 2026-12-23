@@ -151,6 +151,7 @@ createRoot(document.getElementById("root")!).render(
 - **`name` is the app sent to the server.** With banners on, pass the app's own id, one of `blocks-os`, `blocks-iam`, `blocks-agents`, `blocks-release`, `blocks-utilities` or `blocks-studio`. Another value gets no banners.
 - **A `QueryClientProvider` must sit above `BlocksAppLayout`**, as in the Quick Start: the banners use the app's QueryClient. Without one, no banners show and the app renders as usual.
 - **Nothing else to add.** The banners call `BLOCKS_OS_BASE_URL` with the app's `BLOCKS_X_BLOCKS_KEY` and cookies, never refresh the token or sign anyone out, and refresh every 5 minutes while the tab is visible. Their texts are in `genesis.shared`. They bring no CSS file: while banners show, one `<style>` element moves the console header, the dashboard layout and the right side panel below them. The details window and its Markdown code load only when a window opens.
+- **Closing is remembered per browser and app address.** A closed banner stays closed until an admin edits it, or, when the banner has `reopenAfterHours`, until that many hours have passed; it then comes back by itself.
 
 ## Package Exports
 
