@@ -326,6 +326,24 @@ describe("platform banners in BlocksAppLayout (§10 Part 1)", () => {
     expect(await screen.findByText(a1.message)).toBeInTheDocument();
   });
 
+  it("5. a closed banner comes back after its hours, in a tab that stays open", async () => {
+    answerWith([{ ...a1, reopenAfterHours: 720 }, b2]);
+    renderApp();
+    const button = await screen.findByRole("button", {
+      name: "Close this notice",
+    });
+    // Not setInterval: the 5-minute refresh is not under test, and 30 days hold thousands of them.
+    vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"] });
+    fireEvent.click(button);
+    expect(screen.queryByText(a1.message)).not.toBeInTheDocument();
+
+    // 30 days is past the longest browser timeout, so the wait takes two.
+    act(() => vi.advanceTimersByTime(720 * 3_600_000 - 1));
+    expect(screen.queryByText(a1.message)).not.toBeInTheDocument();
+    act(() => vi.advanceTimersByTime(1));
+    expect(screen.getByText(a1.message)).toBeInTheDocument();
+  });
+
   it("5. a non-closable banner has no close button and a closed record does not hide it (C7)", async () => {
     localStorage.setItem("platform-banner:closed:b2", "1");
     answerWith([b2]);
